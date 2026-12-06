@@ -1,0 +1,50 @@
+# TriageLens Configuration
+# All relative paths are resolved from the repository root.
+
+project:
+  name: "TriageLens"
+  version: "0.1.0"
+  random_seed: 42
+
+paths:
+  raw_data: "data/raw/ClaMP_Integrated-5184.csv"
+  processed_dir: "data/processed"
+  models_dir: "models"
+  rules_dir: "rules"
+  reports_dir: "reports"
+  figures_dir: "reports/figures"
+  samples_report_dir: "reports/samples"
+
+safety:
+  max_file_size_mb: 50
+  max_string_scan_bytes: 2097152  # 2 MB cap for regex string scanning
+  disclaimer: "Static analysis only. Do not run unknown files."
+
+data:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  clip_quantile_low: 0.0
+  clip_quantile_high: 0.999
+  leakage_single_feature_auc_threshold: 0.995
+  near_duplicate_threshold: 0.9999
+
+model:
+  calibration_method: "isotonic"  # isotonic or sigmoid
+  calibration_cv: 5
+  n_iter_search: 8
+  cv_folds: 3
+  primary_metric: "roc_auc"
+  high_recall_target: 0.95
+  low_fpr_target: 0.02
+
+triage:
+  # Default operating mode thresholds (overridden by validation-tuned thresholds if available)
+  threshold_high: 0.70
+  threshold_mid: 0.40
+  packer_suspicion_high: 0.60
+  max_parse_warnings_for_conclusive: 5
+
+explainability:
+  top_k_features: 8
+  max_background_samples: 200

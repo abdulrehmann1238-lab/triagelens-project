@@ -1,0 +1,4 @@
+# Optional dependency for YARA rule matching.
+# If installation fails (e.g., missing C compiler on Windows), TriageLens
+# automatically disables YARA with a clear warning and continues working.
+yara-python>=4.3.1

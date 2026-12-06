@@ -1,0 +1,445 @@
+{
+  "selected_features": [
+    "e_cblp",
+    "e_cp",
+    "e_cparhdr",
+    "e_maxalloc",
+    "e_sp",
+    "e_lfanew",
+    "NumberOfSections",
+    "CreationYear",
+    "FH_char0",
+    "FH_char2",
+    "FH_char3",
+    "FH_char4",
+    "FH_char5",
+    "FH_char6",
+    "FH_char7",
+    "FH_char8",
+    "FH_char9",
+    "FH_char10",
+    "FH_char12",
+    "FH_char14",
+    "MajorLinkerVersion",
+    "MinorLinkerVersion",
+    "SizeOfCode",
+    "SizeOfInitializedData",
+    "SizeOfUninitializedData",
+    "AddressOfEntryPoint",
+    "BaseOfCode",
+    "BaseOfData",
+    "ImageBase",
+    "MajorOperatingSystemVersion",
+    "MinorOperatingSystemVersion",
+    "MajorImageVersion",
+    "MinorImageVersion",
+    "MajorSubsystemVersion",
+    "MinorSubsystemVersion",
+    "SizeOfImage",
+    "SizeOfHeaders",
+    "CheckSum",
+    "Subsystem",
+    "OH_DLLchar0",
+    "OH_DLLchar1",
+    "OH_DLLchar2",
+    "OH_DLLchar3",
+    "OH_DLLchar4",
+    "OH_DLLchar7",
+    "OH_DLLchar8",
+    "OH_DLLchar9",
+    "SizeOfStackReserve",
+    "SizeOfStackCommit",
+    "SizeOfHeapReserve",
+    "SizeOfHeapCommit",
+    "LoaderFlags",
+    "sus_sections",
+    "non_sus_sections",
+    "E_text",
+    "E_data",
+    "filesize",
+    "E_file",
+    "fileinfo"
+  ],
+  "label_column": "class",
+  "num_features": 59,
+  "dropped_columns": {
+    "FH_char1": "Zero-variance constant column in dataset (always 1).",
+    "FH_char11": "Zero-variance constant column in dataset (always 0).",
+    "FH_char13": "Zero-variance constant column in dataset (always 0).",
+    "SectionAlignment": "Zero-variance constant column in dataset (always 1).",
+    "FileAlignment": "Zero-variance constant column in dataset (always 1).",
+    "OH_DLLchar5": "Zero-variance constant column in dataset (always 0).",
+    "OH_DLLchar6": "Zero-variance constant column in dataset (always 0).",
+    "OH_DLLchar10": "Zero-variance constant column in dataset (always 0).",
+    "packer": "Derived from external PEiD signature database in ClaMP; not replicated by pefile.",
+    "packer_type": "Categorical PEiD signature label from external tool; not reproducible statically without PEiD."
+  },
+  "available_groups": {
+    "header": [
+      "e_cblp",
+      "e_cp",
+      "e_cparhdr",
+      "e_maxalloc",
+      "e_sp",
+      "e_lfanew",
+      "NumberOfSections",
+      "CreationYear",
+      "FH_char0",
+      "FH_char2",
+      "FH_char3",
+      "FH_char4",
+      "FH_char5",
+      "FH_char6",
+      "FH_char7",
+      "FH_char8",
+      "FH_char9",
+      "FH_char10",
+      "FH_char12",
+      "FH_char14",
+      "MajorLinkerVersion",
+      "MinorLinkerVersion",
+      "SizeOfCode",
+      "SizeOfInitializedData",
+      "SizeOfUninitializedData",
+      "AddressOfEntryPoint",
+      "BaseOfCode",
+      "BaseOfData",
+      "ImageBase",
+      "MajorOperatingSystemVersion",
+      "MinorOperatingSystemVersion",
+      "MajorImageVersion",
+      "MinorImageVersion",
+      "MajorSubsystemVersion",
+      "MinorSubsystemVersion",
+      "SizeOfImage",
+      "SizeOfHeaders",
+      "CheckSum",
+      "Subsystem",
+      "OH_DLLchar0",
+      "OH_DLLchar1",
+      "OH_DLLchar2",
+      "OH_DLLchar3",
+      "OH_DLLchar4",
+      "OH_DLLchar7",
+      "OH_DLLchar8",
+      "OH_DLLchar9",
+      "SizeOfStackReserve",
+      "SizeOfStackCommit",
+      "SizeOfHeapReserve",
+      "SizeOfHeapCommit",
+      "LoaderFlags"
+    ],
+    "sections_entropy": [
+      "sus_sections",
+      "non_sus_sections",
+      "E_text",
+      "E_data",
+      "filesize",
+      "E_file",
+      "fileinfo"
+    ]
+  },
+  "unavailable_groups": {
+    "imports": "Dataset contains no 'imports' columns; this group cannot be evaluated in ablation on this dataset (still extracted live for display/triage).",
+    "strings": "Dataset contains no 'strings' columns; this group cannot be evaluated in ablation on this dataset (still extracted live for display/triage)."
+  },
+  "clip_bounds": {
+    "e_cblp": [
+      0.0,
+      144.0
+    ],
+    "e_cp": [
+      0.0,
+      3.356999999999971
+    ],
+    "e_cparhdr": [
+      0.0,
+      4.0
+    ],
+    "e_maxalloc": [
+      0.0,
+      65535.0
+    ],
+    "e_sp": [
+      0.0,
+      332.0
+    ],
+    "e_lfanew": [
+      12.0,
+      512.0
+    ],
+    "NumberOfSections": [
+      1.0,
+      21.713999999999942
+    ],
+    "CreationYear": [
+      0.0,
+      1.0
+    ],
+    "FH_char0": [
+      0.0,
+      1.0
+    ],
+    "FH_char2": [
+      0.0,
+      1.0
+    ],
+    "FH_char3": [
+      0.0,
+      1.0
+    ],
+    "FH_char4": [
+      0.0,
+      0.0
+    ],
+    "FH_char5": [
+      0.0,
+      1.0
+    ],
+    "FH_char6": [
+      0.0,
+      1.0
+    ],
+    "FH_char7": [
+      0.0,
+      1.0
+    ],
+    "FH_char8": [
+      0.0,
+      1.0
+    ],
+    "FH_char9": [
+      0.0,
+      1.0
+    ],
+    "FH_char10": [
+      0.0,
+      1.0
+    ],
+    "FH_char12": [
+      0.0,
+      1.0
+    ],
+    "FH_char14": [
+      0.0,
+      1.0
+    ],
+    "MajorLinkerVersion": [
+      0.0,
+      88.0
+    ],
+    "MinorLinkerVersion": [
+      0.0,
+      83.07099999999991
+    ],
+    "SizeOfCode": [
+      0.0,
+      11810330.111999998
+    ],
+    "SizeOfInitializedData": [
+      0.0,
+      21286294.52799995
+    ],
+    "SizeOfUninitializedData": [
+      0.0,
+      11948093.439999714
+    ],
+    "AddressOfEntryPoint": [
+      0.0,
+      9697003.629999975
+    ],
+    "BaseOfCode": [
+      0.0,
+      4508524.544
+    ],
+    "BaseOfData": [
+      0.0,
+      12789096.447999924
+    ],
+    "ImageBase": [
+      0.0,
+      1.0
+    ],
+    "MajorOperatingSystemVersion": [
+      0.0,
+      10.0
+    ],
+    "MinorOperatingSystemVersion": [
+      0.0,
+      6.0
+    ],
+    "MajorImageVersion": [
+      0.0,
+      23249.225999999842
+    ],
+    "MinorImageVersion": [
+      0.0,
+      24864.543999999645
+    ],
+    "MajorSubsystemVersion": [
+      1.0,
+      6.0
+    ],
+    "MinorSubsystemVersion": [
+      0.0,
+      10.0
+    ],
+    "SizeOfImage": [
+      0.0,
+      1.0
+    ],
+    "SizeOfHeaders": [
+      0.0,
+      1.0
+    ],
+    "CheckSum": [
+      0.0,
+      109153155.25299999
+    ],
+    "Subsystem": [
+      1.0,
+      5.141999999999825
+    ],
+    "OH_DLLchar0": [
+      0.0,
+      1.0
+    ],
+    "OH_DLLchar1": [
+      0.0,
+      1.0
+    ],
+    "OH_DLLchar2": [
+      0.0,
+      1.0
+    ],
+    "OH_DLLchar3": [
+      0.0,
+      0.0
+    ],
+    "OH_DLLchar4": [
+      0.0,
+      1.0
+    ],
+    "OH_DLLchar7": [
+      0.0,
+      1.0
+    ],
+    "OH_DLLchar8": [
+      0.0,
+      1.0
+    ],
+    "OH_DLLchar9": [
+      0.0,
+      0.0
+    ],
+    "SizeOfStackReserve": [
+      0.0,
+      33554432.0
+    ],
+    "SizeOfStackCommit": [
+      0.0,
+      1422917.6319999695
+    ],
+    "SizeOfHeapReserve": [
+      4096.0,
+      33554432.0
+    ],
+    "SizeOfHeapCommit": [
+      0.0,
+      65536.0
+    ],
+    "LoaderFlags": [
+      0.0,
+      1.0
+    ],
+    "sus_sections": [
+      0.0,
+      17.713999999999942
+    ],
+    "non_sus_sections": [
+      0.0,
+      7.0
+    ],
+    "E_text": [
+      0.0,
+      7.997766340868721
+    ],
+    "E_data": [
+      0.0,
+      7.999377069362193
+    ],
+    "filesize": [
+      1536.0,
+      83888376.80999978
+    ],
+    "E_file": [
+      0.9420853731255642,
+      7.999924650964309
+    ],
+    "fileinfo": [
+      0.0,
+      1.0
+    ]
+  },
+  "fill_medians": {
+    "e_cblp": 144.0,
+    "e_cp": 3.0,
+    "e_cparhdr": 4.0,
+    "e_maxalloc": 65535.0,
+    "e_sp": 184.0,
+    "e_lfanew": 232.0,
+    "NumberOfSections": 5.0,
+    "CreationYear": 1.0,
+    "FH_char0": 0.0,
+    "FH_char2": 0.0,
+    "FH_char3": 0.0,
+    "FH_char4": 0.0,
+    "FH_char5": 0.0,
+    "FH_char6": 0.0,
+    "FH_char7": 1.0,
+    "FH_char8": 0.0,
+    "FH_char9": 0.0,
+    "FH_char10": 0.0,
+    "FH_char12": 0.0,
+    "FH_char14": 0.0,
+    "MajorLinkerVersion": 8.0,
+    "MinorLinkerVersion": 0.0,
+    "SizeOfCode": 37376.0,
+    "SizeOfInitializedData": 56320.0,
+    "SizeOfUninitializedData": 0.0,
+    "AddressOfEntryPoint": 18912.0,
+    "BaseOfCode": 4096.0,
+    "BaseOfData": 45056.0,
+    "ImageBase": 1.0,
+    "MajorOperatingSystemVersion": 4.0,
+    "MinorOperatingSystemVersion": 0.0,
+    "MajorImageVersion": 0.0,
+    "MinorImageVersion": 0.0,
+    "MajorSubsystemVersion": 4.0,
+    "MinorSubsystemVersion": 0.0,
+    "SizeOfImage": 1.0,
+    "SizeOfHeaders": 1.0,
+    "CheckSum": 76788.0,
+    "Subsystem": 2.0,
+    "OH_DLLchar0": 0.0,
+    "OH_DLLchar1": 0.0,
+    "OH_DLLchar2": 0.0,
+    "OH_DLLchar3": 0.0,
+    "OH_DLLchar4": 0.0,
+    "OH_DLLchar7": 0.0,
+    "OH_DLLchar8": 0.0,
+    "OH_DLLchar9": 0.0,
+    "SizeOfStackReserve": 1048576.0,
+    "SizeOfStackCommit": 4096.0,
+    "SizeOfHeapReserve": 1048576.0,
+    "SizeOfHeapCommit": 4096.0,
+    "LoaderFlags": 1.0,
+    "sus_sections": 1.0,
+    "non_sus_sections": 4.0,
+    "E_text": 6.151479210620024,
+    "E_data": 1.5800027864488277,
+    "filesize": 120064.0,
+    "E_file": 6.37545250651604,
+    "fileinfo": 1.0
+  }
+}

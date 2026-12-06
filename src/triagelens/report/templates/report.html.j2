@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriageLens Report — {{ r.facts.filename | default('Sample') }}</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --malicious: #dc2626;
+      --malicious-bg: #fef2f2;
+      --suspicious: #d97706;
+      --suspicious-bg: #fffbeb;
+      --benign: #16a34a;
+      --benign-bg: #f0fdf4;
+      --inconclusive: #475569;
+      --inconclusive-bg: #f1f5f9;
+      --accent: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+    .container { max-width: 1060px; margin: 0 auto; }
+    .disclaimer {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand { font-size: 1.5rem; font-weight: 800; color: var(--text); margin: 0; }
+    .meta-sub { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+    .banner {
+      padding: 20px 24px;
+      border-radius: 12px;
+      border-left: 6px solid var(--inconclusive);
+      background: var(--inconclusive-bg);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .banner.malicious { border-left-color: var(--malicious); background: var(--malicious-bg); }
+    .banner.suspicious { border-left-color: var(--suspicious); background: var(--suspicious-bg); }
+    .banner.likely-benign { border-left-color: var(--benign); background: var(--benign-bg); }
+    .verdict-title { font-size: 1.75rem; font-weight: 800; margin: 0; }
+    .banner.malicious .verdict-title { color: var(--malicious); }
+    .banner.suspicious .verdict-title { color: var(--suspicious); }
+    .banner.likely-benign .verdict-title { color: var(--benign); }
+    .banner.inconclusive .verdict-title { color: var(--inconclusive); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .kpi-value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    h2 { font-size: 1.12rem; margin: 0 0 12px 0; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .note-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+      margin-bottom: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f8fafc; font-weight: 600; color: var(--muted); font-size: 0.82rem; text-transform: uppercase; }
+    code {
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      word-break: break-all;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-mal { background: #fee2e2; color: #991b1b; }
+    .badge-ben { background: #dcfce7; color: #166534; }
+    .badge-med { background: #fef3c7; color: #92400e; }
+    .badge-low { background: #e2e8f0; color: #334155; }
+    .bar-track {
+      width: 120px;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .bar-fill-mal { height: 100%; background: var(--malicious); }
+    .bar-fill-ben { height: 100%; background: var(--benign); }
+    .bar-fill-ent { height: 100%; background: var(--accent); }
+    .bar-fill-ent-high { height: 100%; background: var(--malicious); }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    ul { margin: 6px 0 0 18px; padding: 0; }
+    li { margin-bottom: 4px; }
+    .footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="disclaimer">{{ r.disclaimer }}</div>
+
+    <div class="header">
+      <div>
+        <h1 class="brand">TriageLens Static Triage Report</h1>
+        <div class="meta-sub">
+          File: <strong>{{ r.facts.filename | default('Unknown') }}</strong> &bull;
+          Analyzed: {{ r.analyzed_at }} &bull;
+          TriageLens v{{ r.tool_version }}
+        </div>
+      </div>
+      <div class="meta-sub">
+        Mode: <code>{{ r.operating_mode }}</code> &bull;
+        Model: <code>{{ r.model_name }}</code>
+      </div>
+    </div>
+
+    {% set verdict_cls = r.verdict | lower | replace(' ', '-') %}
+    <div class="banner {{ verdict_cls }}">
+      <div>
+        <div class="kpi-label">Final Triage Verdict</div>
+        <div class="verdict-title">{{ r.verdict }}</div>
+        <div style="margin-top: 6px; font-size: 0.94rem;">{{ r.verdict_rationale }}</div>
+      </div>
+      <div style="text-align: right;">
+        <div class="kpi-label">Confidence</div>
+        <div style="font-size: 1.6rem; font-weight: 800;">{{ "%.1f"|format(r.confidence * 100) }}%</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Calibrated ML Probability</div>
+        <div class="kpi-value">
+          {% if r.ml_probability is not none %}{{ "%.2f"|format(r.ml_probability * 100) }}%{% else %}N/A{% endif %}
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Packer Suspicion Score</div>
+        <div class="kpi-value">{{ "%.2f"|format(r.packer_score) }} / 1.00</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">YARA Rule Matches</div>
+        <div class="kpi-value">{{ r.yara_matches | length }}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Analysis Time</div>
+        <div class="kpi-value">{{ "%.0f"|format(r.timings.total_ms | default(0)) }} ms</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>File Identification &amp; PE Overview</h2>
+      <table>
+        <tbody>
+          <tr><th style="width:200px;">Sanitized Filename</th><td><code>{{ r.facts.filename | default('N/A') }}</code></td></tr>
+          <tr><th>SHA-256</th><td><code>{{ r.facts.sha256 | default('N/A') }}</code></td></tr>
+          <tr><th>MD5</th><td><code>{{ r.facts.md5 | default('N/A') }}</code></td></tr>
+          <tr><th>File Size</th><td>{{ "{:,}".format(r.facts.file_size_bytes | default(0)) }} bytes</td></tr>
+          {% if r.facts.architecture %}
+          <tr><th>Architecture / Subsystem</th><td>{{ r.facts.architecture }} &mdash; {{ r.facts.subsystem }}</td></tr>
+          <tr><th>Compile Timestamp</th><td>{{ r.facts.compile_timestamp }}</td></tr>
+          <tr><th>Overall Entropy</th><td>{{ "%.4f"|format(r.facts.overall_entropy | default(0)) }} / 8.0000</td></tr>
+          <tr><th>Version Info / Checksum</th><td>
+            Version Resource: {{ "Present" if r.facts.has_version_info else "Absent" }} &bull;
+            Checksum Mismatch: {{ "Yes" if r.facts.checksum_mismatch else "No" }}
+          </td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if r.top_features %}
+    <div class="card">
+      <h2>Top {{ r.top_features | length }} Feature Explanations (Model Reasoning)</h2>
+      <div class="note-box">{{ r.explanation_note }} (Method: <code>{{ r.explanation_method }}</code>)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Value</th>
+            <th>Impact</th>
+            <th>Direction</th>
+            <th>Plain-English Explanation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for feat in r.top_features %}
+          {% set pct = (feat.shap_value | abs / max_shap * 100) if max_shap > 0 else 0 %}
+          <tr>
+            <td><code>{{ feat.feature }}</code></td>
+            <td>{{ "%.4g"|format(feat.value) }}</td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="{{ 'bar-fill-mal' if feat.direction == 'toward_malicious' else 'bar-fill-ben' }}" style="width: {{ '%.0f'|format(pct) }}%; display:block;"></span>
+              </span>
+              <code>{{ "%+.4f"|format(feat.shap_value) }}</code>
+            </td>
+            <td>
+              {% if feat.direction == 'toward_malicious' %}
+              <span class="badge badge-mal">Toward Malicious</span>
+              {% else %}
+              <span class="badge badge-ben">Toward Benign</span>
+              {% endif %}
+            </td>
+            <td>{{ feat.plain_english }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <div class="two-col">
+      <div class="card">
+        <h2>YARA Rule Matching</h2>
+        <p style="margin-top:0; color: var(--muted); font-size:0.9rem;">Status: <strong>{{ r.yara_status }}</strong></p>
+        {% if r.yara_matches %}
+        <table>
+          <thead><tr><th>Rule</th><th>Severity</th><th>Description</th></tr></thead>
+          <tbody>
+            {% for m in r.yara_matches %}
+            <tr>
+              <td><code>{{ m.rule }}</code></td>
+              <td>
+                <span class="badge {{ 'badge-mal' if m.severity == 'high' else ('badge-med' if m.severity == 'medium' else 'badge-low') }}">{{ m.severity }}</span>
+              </td>
+              <td>{{ m.description }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p style="color: var(--muted); font-size:0.9rem;">No YARA rules matched.</p>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h2>Packer Heuristic Assessment</h2>
+        <p style="margin-top:0;">
+          Score: <strong>{{ "%.2f"|format(r.packer_score) }} / 1.00</strong>
+          <span class="bar-track" style="width:160px; margin-left:8px;">
+            <span class="{{ 'bar-fill-ent-high' if r.packer_score >= 0.6 else 'bar-fill-ent' }}" style="width: {{ '%.0f'|format(r.packer_score * 100) }}%; display:block;"></span>
+          </span>
+        </p>
+        <ul>
+          {% for reason in r.packer_reasons %}
+          <li>{{ reason }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    {% if r.facts.sections %}
+    <div class="card">
+      <h2>PE Sections ({{ r.facts.sections | length }})</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Virtual Addr</th>
+            <th>Virtual Size</th>
+            <th>Raw Size</th>
+            <th>Perms</th>
+            <th>Entropy (0–8)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in r.facts.sections %}
+          <tr>
+            <td><code>{{ s.name }}</code></td>
+            <td><code>{{ s.virtual_address }}</code></td>
+            <td>{{ "{:,}".format(s.virtual_size) }}</td>
+            <td>{{ "{:,}".format(s.raw_size) }}</td>
+            <td>
+              {% if s.is_executable and s.is_writable %}
+              <span class="badge badge-mal">{{ s.permissions }}</span>
+              {% else %}
+              <code>{{ s.permissions }}</code>
+              {% endif %}
+            </td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="{{ 'bar-fill-ent-high' if s.entropy >= 7.0 else 'bar-fill-ent' }}" style="width: {{ '%.0f'|format(s.entropy / 8.0 * 100) }}%; display:block;"></span>
+              </span>
+              <code>{{ "%.2f"|format(s.entropy) }}</code>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if r.facts.imports_summary %}
+    <div class="two-col">
+      <div class="card">
+        <h2>Imports &amp; API Indicators</h2>
+        <p style="margin-top:0;">
+          Imported DLLs: <strong>{{ r.facts.imports_summary.dll_count }}</strong> &bull;
+          Functions: <strong>{{ r.facts.imports_summary.function_count }}</strong> &bull;
+          Exports: <strong>{{ r.facts.imports_summary.export_count }}</strong>
+        </p>
+        {% if r.facts.imports_summary.api_indicators %}
+        <p style="font-size:0.86rem; color:var(--muted);">Curated capability indicators (indicators only, not proof):</p>
+        <ul>
+          {% for grp, funcs in r.facts.imports_summary.api_indicators.items() %}
+          <li><strong>{{ grp | capitalize }}:</strong> <code>{{ funcs | join(', ') }}</code></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p style="color:var(--muted); font-size:0.9rem;">No curated high-interest API indicators detected in static import table.</p>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h2>Strings &amp; Resources Summary</h2>
+        {% if r.facts.strings_summary %}
+        <p style="margin-top:0;">
+          ASCII Strings: <strong>{{ r.facts.strings_summary.ascii_count }}</strong> &bull;
+          URLs: <strong>{{ r.facts.strings_summary.url_count }}</strong> &bull;
+          IPs: <strong>{{ r.facts.strings_summary.ip_count }}</strong> &bull;
+          Registry: <strong>{{ r.facts.strings_summary.registry_count }}</strong>
+        </p>
+        {% endif %}
+        {% if r.facts.resources_summary %}
+        <p>
+          Resources: <strong>{{ r.facts.resources_summary.count }}</strong> &bull;
+          Mean Entropy: <strong>{{ "%.2f"|format(r.facts.resources_summary.mean_entropy) }}</strong> &bull;
+          Embedded PE Flag: <strong>{{ "Yes" if r.facts.resources_summary.has_embedded_pe else "No" }}</strong>
+        </p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if r.warnings %}
+    <div class="card">
+      <h2>Warnings &amp; Diagnostics</h2>
+      <ul>
+        {% for w in r.warnings %}
+        <li>{{ w }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+      Generated offline by TriageLens v{{ r.tool_version }} &bull; {{ r.analyzed_at }} &bull; No sample bytes are embedded in this report.
+    </div>
+  </div>
+</body>
+</html>

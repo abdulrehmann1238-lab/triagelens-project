@@ -1,0 +1,291 @@
+{
+  "verdict": "Likely Benign",
+  "confidence": 1.0,
+  "ml_probability": 0.0,
+  "raw_ml_probability": 0.0978,
+  "model_name": "RandomForest",
+  "operating_mode": "default",
+  "thresholds_used": {
+    "t_mid": 0.4,
+    "t_high": 0.7,
+    "packer_high": 0.6
+  },
+  "verdict_rationale": "Calibrated ML probability (0.00%) is below the review threshold (40.00%) with no high-severity YARA hits.",
+  "yara_available": false,
+  "yara_status": "YARA disabled (not installed)",
+  "yara_matches": [],
+  "top_features": [
+    {
+      "feature": "OH_DLLchar2",
+      "value": 1.0,
+      "shap_value": -0.09589,
+      "direction": "toward_benign",
+      "plain_english": "DEP / NX-Compat security mitigation is enabled (OH_DLLchar2=1), which pushed the model toward benign (-0.096)."
+    },
+    {
+      "feature": "MajorImageVersion",
+      "value": 10.0,
+      "shap_value": -0.06094,
+      "direction": "toward_benign",
+      "plain_english": "Header version field `MajorImageVersion` is 10, which pushed the model toward benign (-0.061)."
+    },
+    {
+      "feature": "OH_DLLchar0",
+      "value": 1.0,
+      "shap_value": -0.05253,
+      "direction": "toward_benign",
+      "plain_english": "ASLR / Dynamic Base security mitigation is enabled (OH_DLLchar0=1), which pushed the model toward benign (-0.053)."
+    },
+    {
+      "feature": "SizeOfStackReserve",
+      "value": 524288.0,
+      "shap_value": -0.05093,
+      "direction": "toward_benign",
+      "plain_english": "Feature `SizeOfStackReserve` has value 524,288 (impact 0.051), which pushed the model toward benign (-0.051)."
+    },
+    {
+      "feature": "fileinfo",
+      "value": 1.0,
+      "shap_value": -0.04998,
+      "direction": "toward_benign",
+      "plain_english": "Version metadata resource (VS_VERSIONINFO) is present (fileinfo=1), which pushed the model toward benign (-0.050)."
+    },
+    {
+      "feature": "MajorSubsystemVersion",
+      "value": 6.0,
+      "shap_value": -0.04501,
+      "direction": "toward_benign",
+      "plain_english": "Header version field `MajorSubsystemVersion` is 6, which pushed the model toward benign (-0.045)."
+    },
+    {
+      "feature": "FH_char12",
+      "value": 0.0,
+      "shap_value": 0.04167,
+      "direction": "toward_malicious",
+      "plain_english": "File is marked as an executable (not a DLL) (FH_char12=0), which pushed the model toward malicious (+0.042)."
+    },
+    {
+      "feature": "CheckSum",
+      "value": 372518.0,
+      "shap_value": -0.04161,
+      "direction": "toward_benign",
+      "plain_english": "PE header CheckSum is populated (372518), common in signed/system binaries, which pushed the model toward benign (-0.042)."
+    }
+  ],
+  "explanation_method": "shap_tree",
+  "explanation_note": "Model reasoning only: these feature attributions explain why the classifier shifted its probability score; they are statistical indicators, not proof of malice.",
+  "packer_score": 0.0,
+  "packer_reasons": [
+    "No strong static packing indicators observed (0.00)."
+  ],
+  "facts": {
+    "filename": "notepad.exe",
+    "file_size_bytes": 360448,
+    "sha256": "2d0b3948c1edc5c6a1d1f3e3658613252cfbbfa1b98b46cb7cc8e5bf2efb158f",
+    "md5": "ffc9cb93f506ef7748c5c412768add3c",
+    "architecture": "PE32+ (64-bit)",
+    "subsystem": "Windows GUI",
+    "compile_timestamp": "2018-09-16 05:58:28 UTC",
+    "overall_entropy": 6.4826,
+    "checksum_mismatch": false,
+    "has_version_info": true,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_address": "0x1000",
+        "virtual_size": 157666,
+        "raw_size": 159744,
+        "entropy": 6.2384,
+        "permissions": "R-X",
+        "is_executable": true,
+        "is_writable": false
+      },
+      {
+        "name": "fothk",
+        "virtual_address": "0x28000",
+        "virtual_size": 4096,
+        "raw_size": 4096,
+        "entropy": 0.0159,
+        "permissions": "R-X",
+        "is_executable": true,
+        "is_writable": false
+      },
+      {
+        "name": ".rdata",
+        "virtual_address": "0x29000",
+        "virtual_size": 42696,
+        "raw_size": 45056,
+        "entropy": 5.5825,
+        "permissions": "R--",
+        "is_executable": false,
+        "is_writable": false
+      },
+      {
+        "name": ".data",
+        "virtual_address": "0x34000",
+        "virtual_size": 10080,
+        "raw_size": 4096,
+        "entropy": 1.6243,
+        "permissions": "RW-",
+        "is_executable": false,
+        "is_writable": true
+      },
+      {
+        "name": ".pdata",
+        "virtual_address": "0x37000",
+        "virtual_size": 4632,
+        "raw_size": 8192,
+        "entropy": 3.3201,
+        "permissions": "R--",
+        "is_executable": false,
+        "is_writable": false
+      },
+      {
+        "name": ".didat",
+        "virtual_address": "0x39000",
+        "virtual_size": 248,
+        "raw_size": 4096,
+        "entropy": 0.252,
+        "permissions": "RW-",
+        "is_executable": false,
+        "is_writable": true
+      },
+      {
+        "name": ".rsrc",
+        "virtual_address": "0x3a000",
+        "virtual_size": 123344,
+        "raw_size": 126976,
+        "entropy": 6.968,
+        "permissions": "R--",
+        "is_executable": false,
+        "is_writable": false
+      },
+      {
+        "name": ".reloc",
+        "virtual_address": "0x59000",
+        "virtual_size": 860,
+        "raw_size": 4096,
+        "entropy": 1.6193,
+        "permissions": "R--",
+        "is_executable": false,
+        "is_writable": false
+      }
+    ],
+    "imports_summary": {
+      "dll_count": 50,
+      "function_count": 310,
+      "export_count": 0,
+      "dlls": [
+        "GDI32.dll",
+        "USER32.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-private-l1-1-0.dll",
+        "api-ms-win-core-libraryloader-l1-2-0.dll",
+        "api-ms-win-core-synch-l1-1-0.dll",
+        "api-ms-win-core-heap-l1-1-0.dll",
+        "api-ms-win-core-errorhandling-l1-1-0.dll",
+        "api-ms-win-core-threadpool-l1-2-0.dll",
+        "api-ms-win-core-processthreads-l1-1-0.dll",
+        "api-ms-win-core-localization-l1-2-0.dll",
+        "api-ms-win-core-debug-l1-1-0.dll",
+        "api-ms-win-core-handle-l1-1-0.dll",
+        "api-ms-win-core-com-l1-1-0.dll",
+        "api-ms-win-core-registry-l1-1-1.dll",
+        "api-ms-win-core-largeinteger-l1-1-0.dll",
+        "api-ms-win-core-shlwapi-legacy-l1-1-0.dll",
+        "api-ms-win-core-winrt-string-l1-1-0.dll",
+        "api-ms-win-core-registry-l1-1-0.dll",
+        "api-ms-win-core-winrt-l1-1-0.dll",
+        "api-ms-win-core-heap-l2-1-0.dll",
+        "api-ms-win-core-file-l1-1-0.dll",
+        "api-ms-win-shcore-obsolete-l1-1-0.dll",
+        "api-ms-win-security-base-l1-1-0.dll",
+        "api-ms-win-core-processenvironment-l1-1-0.dll",
+        "api-ms-win-core-string-l1-1-0.dll",
+        "api-ms-win-core-psapi-l1-1-0.dll",
+        "api-ms-win-core-localization-obsolete-l1-2-0.dll",
+        "api-ms-win-core-sysinfo-l1-1-0.dll"
+      ],
+      "api_indicators": {
+        "network": [
+          "SendDlgItemMessageW",
+          "SendMessageW"
+        ],
+        "injection": [
+          "OpenProcessToken"
+        ],
+        "registry": [
+          "RegQueryValueExW",
+          "RegSetValueExW",
+          "RegCreateKeyExW",
+          "RegOpenKeyExW",
+          "RegDeleteKeyExW",
+          "RegCreateKeyW"
+        ],
+        "file": [
+          "DeleteFileW",
+          "FindFirstFileW",
+          "CreateFileW",
+          "ReadFile",
+          "WriteFile",
+          "CreateFileMappingW"
+        ],
+        "antidebug": [
+          "IsDebuggerPresent",
+          "OutputDebugStringW",
+          "QueryPerformanceCounter"
+        ]
+      }
+    },
+    "resources_summary": {
+      "count": 31,
+      "mean_entropy": 3.752,
+      "has_embedded_pe": false
+    },
+    "strings_summary": {
+      "ascii_count": 3457,
+      "url_count": 1,
+      "ip_count": 2,
+      "registry_count": 0,
+      "executable_count": 56,
+      "was_truncated": false,
+      "sample_urls": [
+        "    <windowsSettings xmlns:ws2=\"http://schemas.microsoft.com/SMI/2016/WindowsSettings\">"
+      ],
+      "sample_ips": [
+        "    version=\"5.1.0.0\"",
+        "            version=\"6.0.0.0\""
+      ],
+      "sample_registry_paths": [],
+      "sample_executables": [
+        "ADVAPI32.dll",
+        "COMDLG32.dll",
+        "PROPSYS.dll",
+        "SHELL32.dll",
+        "urlmon.dll",
+        "comdlg32.dll",
+        "GDI32.dll",
+        "USER32.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    "packer_suspicion_score": 0.0,
+    "packer_reasons": [
+      "No strong static packing indicators observed (0.00)."
+    ]
+  },
+  "warnings": [],
+  "timings": {
+    "safety_ms": 24.96,
+    "extract_ms": 126.67,
+    "predict_ms": 303.78,
+    "explain_ms": 1894.31,
+    "yara_ms": 0.0,
+    "total_ms": 4424.96
+  },
+  "disclaimer": "Static analysis only. Do not run unknown files.",
+  "tool_version": "0.1.0",
+  "analyzed_at": "2026-12-02 19:59:46 UTC"
+}

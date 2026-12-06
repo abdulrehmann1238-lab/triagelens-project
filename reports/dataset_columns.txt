@@ -1,0 +1,85 @@
+TriageLens Dataset Column Inspection Report
+==============================================================================
+Rows: 5210 | Total Columns: 70
+Detected Label Column: class
+Selected Reproducible Features: 59
+Dropped Columns: 10
+
+Column                         Dtype      Nulls  Uniq   Status     Notes
+----------------------------------------------------------------------------------------------------
+e_cblp                         int64           0     10 KEPT       Reproducible by live pefile extractor
+e_cp                           int64           0      8 KEPT       Reproducible by live pefile extractor
+e_cparhdr                      int64           0      4 KEPT       Reproducible by live pefile extractor
+e_maxalloc                     int64           0      4 KEPT       Reproducible by live pefile extractor
+e_sp                           int64           0     10 KEPT       Reproducible by live pefile extractor
+e_lfanew                       int64           0     41 KEPT       Reproducible by live pefile extractor
+NumberOfSections               int64           0     22 KEPT       Reproducible by live pefile extractor
+CreationYear                   int64           0      2 KEPT       Reproducible by live pefile extractor
+FH_char0                       int64           0      2 KEPT       Reproducible by live pefile extractor
+FH_char1                       int64           0      1 DROPPED    Zero-variance constant column in dataset (always 1).
+FH_char2                       int64           0      2 KEPT       Reproducible by live pefile extractor
+FH_char3                       int64           0      2 KEPT       Reproducible by live pefile extractor
+FH_char4                       int64           0      2 KEPT       Reproducible by live pefile extractor
+FH_char5                       int64           0      2 KEPT       Reproducible by live pefile extractor
+FH_char6                       int64           0      2 KEPT       Reproducible by live pefile extractor
+FH_char7                       int64           0      2 KEPT       Reproducible by live pefile extractor
+FH_char8                       int64           0      2 KEPT       Reproducible by live pefile extractor
+FH_char9                       int64           0      2 KEPT       Reproducible by live pefile extractor
+FH_char10                      int64           0      2 KEPT       Reproducible by live pefile extractor
+FH_char11                      int64           0      1 DROPPED    Zero-variance constant column in dataset (always 0).
+FH_char12                      int64           0      2 KEPT       Reproducible by live pefile extractor
+FH_char13                      int64           0      1 DROPPED    Zero-variance constant column in dataset (always 0).
+FH_char14                      int64           0      2 KEPT       Reproducible by live pefile extractor
+MajorLinkerVersion             int64           0     24 KEPT       Reproducible by live pefile extractor
+MinorLinkerVersion             int64           0     37 KEPT       Reproducible by live pefile extractor
+SizeOfCode                     int64           0    938 KEPT       Reproducible by live pefile extractor
+SizeOfInitializedData          int64           0    934 KEPT       Reproducible by live pefile extractor
+SizeOfUninitializedData        int64           0    197 KEPT       Reproducible by live pefile extractor
+AddressOfEntryPoint            int64           0   3495 KEPT       Reproducible by live pefile extractor
+BaseOfCode                     int64           0    126 KEPT       Reproducible by live pefile extractor
+BaseOfData                     int64           0    388 KEPT       Reproducible by live pefile extractor
+ImageBase                      int64           0      2 KEPT       Reproducible by live pefile extractor
+SectionAlignment               int64           0      1 DROPPED    Zero-variance constant column in dataset (always 1).
+FileAlignment                  int64           0      1 DROPPED    Zero-variance constant column in dataset (always 1).
+MajorOperatingSystemVersion    int64           0     10 KEPT       Reproducible by live pefile extractor
+MinorOperatingSystemVersion    int64           0     10 KEPT       Reproducible by live pefile extractor
+MajorImageVersion              int64           0     41 KEPT       Reproducible by live pefile extractor
+MinorImageVersion              int64           0     55 KEPT       Reproducible by live pefile extractor
+MajorSubsystemVersion          int64           0      5 KEPT       Reproducible by live pefile extractor
+MinorSubsystemVersion          int64           0      5 KEPT       Reproducible by live pefile extractor
+SizeOfImage                    int64           0      2 KEPT       Reproducible by live pefile extractor
+SizeOfHeaders                  int64           0      2 KEPT       Reproducible by live pefile extractor
+CheckSum                       int64           0   3261 KEPT       Reproducible by live pefile extractor
+Subsystem                      int64           0      5 KEPT       Reproducible by live pefile extractor
+OH_DLLchar0                    int64           0      2 KEPT       Reproducible by live pefile extractor
+OH_DLLchar1                    int64           0      2 KEPT       Reproducible by live pefile extractor
+OH_DLLchar2                    int64           0      2 KEPT       Reproducible by live pefile extractor
+OH_DLLchar3                    int64           0      2 KEPT       Reproducible by live pefile extractor
+OH_DLLchar4                    int64           0      2 KEPT       Reproducible by live pefile extractor
+OH_DLLchar5                    int64           0      1 DROPPED    Zero-variance constant column in dataset (always 0).
+OH_DLLchar6                    int64           0      1 DROPPED    Zero-variance constant column in dataset (always 0).
+OH_DLLchar7                    int64           0      2 KEPT       Reproducible by live pefile extractor
+OH_DLLchar8                    int64           0      2 KEPT       Reproducible by live pefile extractor
+OH_DLLchar9                    int64           0      2 KEPT       Reproducible by live pefile extractor
+OH_DLLchar10                   int64           0      1 DROPPED    Zero-variance constant column in dataset (always 0).
+SizeOfStackReserve             int64           0     33 KEPT       Reproducible by live pefile extractor
+SizeOfStackCommit              int64           0     22 KEPT       Reproducible by live pefile extractor
+SizeOfHeapReserve              int64           0     44 KEPT       Reproducible by live pefile extractor
+SizeOfHeapCommit               int64           0     14 KEPT       Reproducible by live pefile extractor
+LoaderFlags                    int64           0      2 KEPT       Reproducible by live pefile extractor
+sus_sections                   int64           0     23 KEPT       Reproducible by live pefile extractor
+non_sus_sections               int64           0      9 KEPT       Reproducible by live pefile extractor
+packer                         int64           0      2 DROPPED    Derived from external PEiD signature database in ClaMP; not replicated by pefile.
+packer_type                    str             0     40 DROPPED    Categorical PEiD signature label from external tool; not reproducible statically without PEiD.
+E_text                         float64         0   3705 KEPT       Reproducible by live pefile extractor
+E_data                         float64         0   2957 KEPT       Reproducible by live pefile extractor
+filesize                       int64           0   2393 KEPT       Reproducible by live pefile extractor
+E_file                         float64         0   5203 KEPT       Reproducible by live pefile extractor
+fileinfo                       int64           0      2 KEPT       Reproducible by live pefile extractor
+class                          int64           0      2 LABEL      Target binary label (normalized to 0=benign, 1=malicious)
+
+Feature Group Availability for Ablation:
+  [AVAILABLE]   header: 52 features
+  [AVAILABLE]   sections_entropy: 7 features
+  [UNAVAILABLE] imports: Dataset contains no 'imports' columns; this group cannot be evaluated in ablation on this dataset (still extracted live for display/triage).
+  [UNAVAILABLE] strings: Dataset contains no 'strings' columns; this group cannot be evaluated in ablation on this dataset (still extracted live for display/triage).

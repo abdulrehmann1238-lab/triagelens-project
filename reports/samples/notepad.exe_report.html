@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriageLens Report — notepad.exe</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --malicious: #dc2626;
+      --malicious-bg: #fef2f2;
+      --suspicious: #d97706;
+      --suspicious-bg: #fffbeb;
+      --benign: #16a34a;
+      --benign-bg: #f0fdf4;
+      --inconclusive: #475569;
+      --inconclusive-bg: #f1f5f9;
+      --accent: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+    .container { max-width: 1060px; margin: 0 auto; }
+    .disclaimer {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand { font-size: 1.5rem; font-weight: 800; color: var(--text); margin: 0; }
+    .meta-sub { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+    .banner {
+      padding: 20px 24px;
+      border-radius: 12px;
+      border-left: 6px solid var(--inconclusive);
+      background: var(--inconclusive-bg);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .banner.malicious { border-left-color: var(--malicious); background: var(--malicious-bg); }
+    .banner.suspicious { border-left-color: var(--suspicious); background: var(--suspicious-bg); }
+    .banner.likely-benign { border-left-color: var(--benign); background: var(--benign-bg); }
+    .verdict-title { font-size: 1.75rem; font-weight: 800; margin: 0; }
+    .banner.malicious .verdict-title { color: var(--malicious); }
+    .banner.suspicious .verdict-title { color: var(--suspicious); }
+    .banner.likely-benign .verdict-title { color: var(--benign); }
+    .banner.inconclusive .verdict-title { color: var(--inconclusive); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .kpi-value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    h2 { font-size: 1.12rem; margin: 0 0 12px 0; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .note-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+      margin-bottom: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f8fafc; font-weight: 600; color: var(--muted); font-size: 0.82rem; text-transform: uppercase; }
+    code {
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      word-break: break-all;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-mal { background: #fee2e2; color: #991b1b; }
+    .badge-ben { background: #dcfce7; color: #166534; }
+    .badge-med { background: #fef3c7; color: #92400e; }
+    .badge-low { background: #e2e8f0; color: #334155; }
+    .bar-track {
+      width: 120px;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .bar-fill-mal { height: 100%; background: var(--malicious); }
+    .bar-fill-ben { height: 100%; background: var(--benign); }
+    .bar-fill-ent { height: 100%; background: var(--accent); }
+    .bar-fill-ent-high { height: 100%; background: var(--malicious); }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    ul { margin: 6px 0 0 18px; padding: 0; }
+    li { margin-bottom: 4px; }
+    .footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="disclaimer">Static analysis only. Do not run unknown files.</div>
+
+    <div class="header">
+      <div>
+        <h1 class="brand">TriageLens Static Triage Report</h1>
+        <div class="meta-sub">
+          File: <strong>notepad.exe</strong> &bull;
+          Analyzed: 2026-12-02 19:59:46 UTC &bull;
+          TriageLens v0.1.0
+        </div>
+      </div>
+      <div class="meta-sub">
+        Mode: <code>default</code> &bull;
+        Model: <code>RandomForest</code>
+      </div>
+    </div>
+
+    
+    <div class="banner likely-benign">
+      <div>
+        <div class="kpi-label">Final Triage Verdict</div>
+        <div class="verdict-title">Likely Benign</div>
+        <div style="margin-top: 6px; font-size: 0.94rem;">Calibrated ML probability (0.00%) is below the review threshold (40.00%) with no high-severity YARA hits.</div>
+      </div>
+      <div style="text-align: right;">
+        <div class="kpi-label">Confidence</div>
+        <div style="font-size: 1.6rem; font-weight: 800;">100.0%</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Calibrated ML Probability</div>
+        <div class="kpi-value">
+          0.00%
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Packer Suspicion Score</div>
+        <div class="kpi-value">0.00 / 1.00</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">YARA Rule Matches</div>
+        <div class="kpi-value">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Analysis Time</div>
+        <div class="kpi-value">4425 ms</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>File Identification &amp; PE Overview</h2>
+      <table>
+        <tbody>
+          <tr><th style="width:200px;">Sanitized Filename</th><td><code>notepad.exe</code></td></tr>
+          <tr><th>SHA-256</th><td><code>2d0b3948c1edc5c6a1d1f3e3658613252cfbbfa1b98b46cb7cc8e5bf2efb158f</code></td></tr>
+          <tr><th>MD5</th><td><code>ffc9cb93f506ef7748c5c412768add3c</code></td></tr>
+          <tr><th>File Size</th><td>360,448 bytes</td></tr>
+          
+          <tr><th>Architecture / Subsystem</th><td>PE32+ (64-bit) &mdash; Windows GUI</td></tr>
+          <tr><th>Compile Timestamp</th><td>2018-09-16 05:58:28 UTC</td></tr>
+          <tr><th>Overall Entropy</th><td>6.4826 / 8.0000</td></tr>
+          <tr><th>Version Info / Checksum</th><td>
+            Version Resource: Present &bull;
+            Checksum Mismatch: No
+          </td></tr>
+          
+        </tbody>
+      </table>
+    </div>
+
+    
+    <div class="card">
+      <h2>Top 8 Feature Explanations (Model Reasoning)</h2>
+      <div class="note-box">Model reasoning only: these feature attributions explain why the classifier shifted its probability score; they are statistical indicators, not proof of malice. (Method: <code>shap_tree</code>)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Value</th>
+            <th>Impact</th>
+            <th>Direction</th>
+            <th>Plain-English Explanation</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          
+          <tr>
+            <td><code>OH_DLLchar2</code></td>
+            <td>1</td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ben" style="width: 100%; display:block;"></span>
+              </span>
+              <code>-0.0959</code>
+            </td>
+            <td>
+              
+              <span class="badge badge-ben">Toward Benign</span>
+              
+            </td>
+            <td>DEP / NX-Compat security mitigation is enabled (OH_DLLchar2=1), which pushed the model toward benign (-0.096).</td>
+          </tr>
+          
+          
+          <tr>
+            <td><code>MajorImageVersion</code></td>
+            <td>10</td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ben" style="width: 64%; display:block;"></span>
+              </span>
+              <code>-0.0609</code>
+            </td>
+            <td>
+              
+              <span class="badge badge-ben">Toward Benign</span>
+              
+            </td>
+            <td>Header version field `MajorImageVersion` is 10, which pushed the model toward benign (-0.061).</td>
+          </tr>
+          
+          
+          <tr>
+            <td><code>OH_DLLchar0</code></td>
+            <td>1</td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ben" style="width: 55%; display:block;"></span>
+              </span>
+              <code>-0.0525</code>
+            </td>
+            <td>
+              
+              <span class="badge badge-ben">Toward Benign</span>
+              
+            </td>
+            <td>ASLR / Dynamic Base security mitigation is enabled (OH_DLLchar0=1), which pushed the model toward benign (-0.053).</td>
+          </tr>
+          
+          
+          <tr>
+            <td><code>SizeOfStackReserve</code></td>
+            <td>5.243e+05</td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ben" style="width: 53%; display:block;"></span>
+              </span>
+              <code>-0.0509</code>
+            </td>
+            <td>
+              
+              <span class="badge badge-ben">Toward Benign</span>
+              
+            </td>
+            <td>Feature `SizeOfStackReserve` has value 524,288 (impact 0.051), which pushed the model toward benign (-0.051).</td>
+          </tr>
+          
+          
+          <tr>
+            <td><code>fileinfo</code></td>
+            <td>1</td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ben" style="width: 52%; display:block;"></span>
+              </span>
+              <code>-0.0500</code>
+            </td>
+            <td>
+              
+              <span class="badge badge-ben">Toward Benign</span>
+              
+            </td>
+            <td>Version metadata resource (VS_VERSIONINFO) is present (fileinfo=1), which pushed the model toward benign (-0.050).</td>
+          </tr>
+          
+          
+          <tr>
+            <td><code>MajorSubsystemVersion</code></td>
+            <td>6</td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ben" style="width: 47%; display:block;"></span>
+              </span>
+              <code>-0.0450</code>
+            </td>
+            <td>
+              
+              <span class="badge badge-ben">Toward Benign</span>
+              
+            </td>
+            <td>Header version field `MajorSubsystemVersion` is 6, which pushed the model toward benign (-0.045).</td>
+          </tr>
+          
+          
+          <tr>
+            <td><code>FH_char12</code></td>
+            <td>0</td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-mal" style="width: 43%; display:block;"></span>
+              </span>
+              <code>+0.0417</code>
+            </td>
+            <td>
+              
+              <span class="badge badge-mal">Toward Malicious</span>
+              
+            </td>
+            <td>File is marked as an executable (not a DLL) (FH_char12=0), which pushed the model toward malicious (+0.042).</td>
+          </tr>
+          
+          
+          <tr>
+            <td><code>CheckSum</code></td>
+            <td>3.725e+05</td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ben" style="width: 43%; display:block;"></span>
+              </span>
+              <code>-0.0416</code>
+            </td>
+            <td>
+              
+              <span class="badge badge-ben">Toward Benign</span>
+              
+            </td>
+            <td>PE header CheckSum is populated (372518), common in signed/system binaries, which pushed the model toward benign (-0.042).</td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+    
+
+    <div class="two-col">
+      <div class="card">
+        <h2>YARA Rule Matching</h2>
+        <p style="margin-top:0; color: var(--muted); font-size:0.9rem;">Status: <strong>YARA disabled (not installed)</strong></p>
+        
+        <p style="color: var(--muted); font-size:0.9rem;">No YARA rules matched.</p>
+        
+      </div>
+
+      <div class="card">
+        <h2>Packer Heuristic Assessment</h2>
+        <p style="margin-top:0;">
+          Score: <strong>0.00 / 1.00</strong>
+          <span class="bar-track" style="width:160px; margin-left:8px;">
+            <span class="bar-fill-ent" style="width: 0%; display:block;"></span>
+          </span>
+        </p>
+        <ul>
+          
+          <li>No strong static packing indicators observed (0.00).</li>
+          
+        </ul>
+      </div>
+    </div>
+
+    
+    <div class="card">
+      <h2>PE Sections (8)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Virtual Addr</th>
+            <th>Virtual Size</th>
+            <th>Raw Size</th>
+            <th>Perms</th>
+            <th>Entropy (0–8)</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <td><code>.text</code></td>
+            <td><code>0x1000</code></td>
+            <td>157,666</td>
+            <td>159,744</td>
+            <td>
+              
+              <code>R-X</code>
+              
+            </td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ent" style="width: 78%; display:block;"></span>
+              </span>
+              <code>6.24</code>
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>fothk</code></td>
+            <td><code>0x28000</code></td>
+            <td>4,096</td>
+            <td>4,096</td>
+            <td>
+              
+              <code>R-X</code>
+              
+            </td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ent" style="width: 0%; display:block;"></span>
+              </span>
+              <code>0.02</code>
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>.rdata</code></td>
+            <td><code>0x29000</code></td>
+            <td>42,696</td>
+            <td>45,056</td>
+            <td>
+              
+              <code>R--</code>
+              
+            </td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ent" style="width: 70%; display:block;"></span>
+              </span>
+              <code>5.58</code>
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>.data</code></td>
+            <td><code>0x34000</code></td>
+            <td>10,080</td>
+            <td>4,096</td>
+            <td>
+              
+              <code>RW-</code>
+              
+            </td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ent" style="width: 20%; display:block;"></span>
+              </span>
+              <code>1.62</code>
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>.pdata</code></td>
+            <td><code>0x37000</code></td>
+            <td>4,632</td>
+            <td>8,192</td>
+            <td>
+              
+              <code>R--</code>
+              
+            </td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ent" style="width: 42%; display:block;"></span>
+              </span>
+              <code>3.32</code>
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>.didat</code></td>
+            <td><code>0x39000</code></td>
+            <td>248</td>
+            <td>4,096</td>
+            <td>
+              
+              <code>RW-</code>
+              
+            </td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ent" style="width: 3%; display:block;"></span>
+              </span>
+              <code>0.25</code>
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>.rsrc</code></td>
+            <td><code>0x3a000</code></td>
+            <td>123,344</td>
+            <td>126,976</td>
+            <td>
+              
+              <code>R--</code>
+              
+            </td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ent" style="width: 87%; display:block;"></span>
+              </span>
+              <code>6.97</code>
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>.reloc</code></td>
+            <td><code>0x59000</code></td>
+            <td>860</td>
+            <td>4,096</td>
+            <td>
+              
+              <code>R--</code>
+              
+            </td>
+            <td style="white-space:nowrap;">
+              <span class="bar-track">
+                <span class="bar-fill-ent" style="width: 20%; display:block;"></span>
+              </span>
+              <code>1.62</code>
+            </td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+    
+
+    
+    <div class="two-col">
+      <div class="card">
+        <h2>Imports &amp; API Indicators</h2>
+        <p style="margin-top:0;">
+          Imported DLLs: <strong>50</strong> &bull;
+          Functions: <strong>310</strong> &bull;
+          Exports: <strong>0</strong>
+        </p>
+        
+        <p style="font-size:0.86rem; color:var(--muted);">Curated capability indicators (indicators only, not proof):</p>
+        <ul>
+          
+          <li><strong>Network:</strong> <code>SendDlgItemMessageW, SendMessageW</code></li>
+          
+          <li><strong>Injection:</strong> <code>OpenProcessToken</code></li>
+          
+          <li><strong>Registry:</strong> <code>RegQueryValueExW, RegSetValueExW, RegCreateKeyExW, RegOpenKeyExW, RegDeleteKeyExW, RegCreateKeyW</code></li>
+          
+          <li><strong>File:</strong> <code>DeleteFileW, FindFirstFileW, CreateFileW, ReadFile, WriteFile, CreateFileMappingW</code></li>
+          
+          <li><strong>Antidebug:</strong> <code>IsDebuggerPresent, OutputDebugStringW, QueryPerformanceCounter</code></li>
+          
+        </ul>
+        
+      </div>
+
+      <div class="card">
+        <h2>Strings &amp; Resources Summary</h2>
+        
+        <p style="margin-top:0;">
+          ASCII Strings: <strong>3457</strong> &bull;
+          URLs: <strong>1</strong> &bull;
+          IPs: <strong>2</strong> &bull;
+          Registry: <strong>0</strong>
+        </p>
+        
+        
+        <p>
+          Resources: <strong>31</strong> &bull;
+          Mean Entropy: <strong>3.75</strong> &bull;
+          Embedded PE Flag: <strong>No</strong>
+        </p>
+        
+      </div>
+    </div>
+    
+
+    
+
+    <div class="footer">
+      Generated offline by TriageLens v0.1.0 &bull; 2026-12-02 19:59:46 UTC &bull; No sample bytes are embedded in this report.
+    </div>
+  </div>
+</body>
+</html>
